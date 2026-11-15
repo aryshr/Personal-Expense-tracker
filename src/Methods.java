@@ -122,4 +122,126 @@ public class Methods {
         }
         return true;
     }
+
+    public Expense updateExpense(String[] args, List<Expense> expenses) {
+        int n = args.length;
+        if (n < 3) {
+            System.out.println(
+                    "Error! Insufficient arguments. Usage: update --id <id> [--description <desc>] [--amount <amt>] [--category <cat>]");
+            return null;
+        }
+
+        Integer id = null;
+        BigDecimal amount = null;
+        String description = null;
+        String category = null;
+
+        // 1. Loop through arguments and extract flags
+        for (int i = 1; i < n; i++) {
+            if (args[i].equals("--id")) {
+                if (i + 1 < n && !args[i + 1].startsWith("--")) {
+                    try {
+                        id = Integer.parseInt(args[i + 1]);
+                        if (id <= 0) {
+                            System.out.println("Error! ID cannot be zero or negative.");
+                            return null;
+                        }
+                        i++;
+                    } catch (NumberFormatException e) {
+                        System.out.println("Error! ID must be a valid integer.");
+                        return null;
+                    }
+                } else {
+                    System.out.println("Error! No ID provided after --id.");
+                    return null;
+                }
+            } else if (args[i].equals("--description")) {
+                if (i + 1 < n && !args[i + 1].startsWith("--")) {
+                    description = args[i + 1];
+                    i++;
+                } else {
+                    System.out.println("Error! No description provided after --description.");
+                    return null;
+                }
+            } else if (args[i].equals("--amount")) {
+                if (i + 1 < n && !args[i + 1].startsWith("--")) {
+                    try {
+                        amount = new BigDecimal(args[i + 1]);
+                        if (amount.signum() <= 0) {
+                            System.out.println("Error! Amount cannot be zero or negative.");
+                            return null;
+                        }
+                        i++;
+                    } catch (NumberFormatException e) {
+                        System.out.println("Error! Invalid amount provided.");
+                        return null;
+                    }
+                } else {
+                    System.out.println("Error! No amount provided after --amount.");
+                    return null;
+                }
+            } else if (args[i].equals("--category")) {
+                if (i + 1 < n && !args[i + 1].startsWith("--")) {
+                    category = args[i + 1];
+                    i++;
+                } else {
+                    System.out.println("Error! No category provided after --category.");
+                    return null;
+                }
+            } else {
+                System.out.println("Error! Invalid option: " + args[i]);
+                return null;
+            }
+        }
+
+        // 2. Validate mandatory --id
+        if (id == null) {
+            System.out.println("Error! --id is required to update an expense.");
+            return null;
+        }
+
+        // 3. Ensure at least one field to update was provided
+        if (description == null && amount == null && category == null) {
+            System.out.println("Error! Provide at least one field to update (--description, --amount, or --category).");
+            return null;
+        }
+
+        // 4. Find the existing expense by ID
+        Expense existingExpense = null;
+        int targetIndex = -1;
+        for (int j = 0; j < expenses.size(); j++) {
+            if (expenses.get(j).getId() == id) {
+                existingExpense = expenses.get(j);
+                targetIndex = j;
+                break;
+            }
+        }
+
+        if (existingExpense == null) {
+            System.out.println("Expense not found with ID: " + id);
+            return null;
+        }
+
+        if (description != null && description.isBlank()) {
+            System.out.println("Error! Description cannot be blank.");
+            return null;
+        }
+
+        if (category != null && category.isBlank()) {
+            System.out.println("Error! Category cannot be blank.");
+            return null;
+        }
+
+        // 5. Keep existing values for any optional fields not supplied
+        String newDescription = (description != null) ? description : existingExpense.getDescription();
+        BigDecimal newAmount = (amount != null) ? amount : existingExpense.getAmount();
+        String newCategory = (category != null) ? category : existingExpense.getCategory();
+
+        // 6. Replace with updated Expense preserving original ID and Date
+        Expense updatedExpense = new Expense(existingExpense.getId(), newAmount, newDescription, newCategory,
+                existingExpense.getDate());
+        expenses.set(targetIndex, updatedExpense);
+
+        return updatedExpense;
+    }
 }

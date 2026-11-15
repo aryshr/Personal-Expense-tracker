@@ -28,7 +28,7 @@ public class App {
             case "add":
                 Expense expense = methods.add(args, expenses);
                 if (expense == null) {
-                    System.out.println("Not working");
+                    System.out.println("Couldn't add expense!");
                 } else {
                     expenses.add(expense);
                     try {
@@ -46,7 +46,15 @@ public class App {
                 break;
 
             case "update":
-                System.out.println("Update expense");
+                Expense updatedExpense = methods.updateExpense(args, expenses);
+                if (updatedExpense != null) {
+                    try {
+                        expenseStorage.saveExpenses(expenses);
+                        System.out.println("Expense updated successfully! (ID: " + updatedExpense.getId() + ")");
+                    } catch (IOException e) {
+                        System.out.println("Failed to save updated expenses: " + e.getMessage());
+                    }
+                }
                 break;
 
             case "delete":
