@@ -1,6 +1,6 @@
-import java.io.IOException;
 import java.math.BigDecimal;
-import java.util.ArrayList;
+import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 
 public class Methods {
@@ -243,5 +243,56 @@ public class Methods {
         expenses.set(targetIndex, updatedExpense);
 
         return updatedExpense;
+    }
+
+    public BigDecimal summaryExpenses(String[] args, List<Expense> expenses) {
+        BigDecimal amount = BigDecimal.ZERO;
+
+        if (args.length == 1) {
+            for (Expense expense : expenses) {
+                amount = amount.add(expense.getAmount());
+            }
+        }
+
+        else if (args.length == 3 && args[1].equals("--month")) {
+            if (args[2].matches("^(0?[1-9]|1[0-2])$")) {
+                int month = Integer.parseInt(args[2]);
+                for (Expense expense : expenses) {
+                    if (expense.getDate().getYear() == LocalDate.now().getYear()
+                            && expense.getDate().getMonthValue() == month) {
+                        amount = amount.add(expense.getAmount());
+                    }
+                }
+            } else {
+                System.out.println("Error! Month value should be between 01-12");
+                return null;
+            }
+        } else if (args.length == 3 && args[1].equals("--category")) {
+            HashMap<String, BigDecimal> categoryWise = new HashMap<>();
+            for (Expense expense : expenses) {
+                categoryWise.put(expense.getCategory(), categoryWise.getOrDefault(expense.getCategory(),
+                        BigDecimal.ZERO).add(expense.getAmount()));
+            }
+
+            if (!args[2].isEmpty() && !args[2].isBlank()) {
+                if (categoryWise.containsKey(args[2].strip())) {
+                    amount = categoryWise.get(args[2].strip());
+                } else {
+                    System.out.println("No expenses found under the category: " + args[2].strip());
+                    return null;
+                }
+            } else {
+                System.out.println("Error! Category name cannot be empty or blank");
+                return null;
+            }
+        }
+
+        else {
+            System.out.println(
+                    "Error! Invalid arguements given, --month or --category argument should be used followed by a month or category name");
+            return null;
+        }
+
+        return amount;
     }
 }

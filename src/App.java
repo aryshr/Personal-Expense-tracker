@@ -1,5 +1,10 @@
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Month;
+import java.time.format.TextStyle;
 import java.util.List;
+import java.util.Locale;
 
 public class App {
     public static void main(String[] args) {
@@ -73,30 +78,27 @@ public class App {
                 break;
 
             case "summary":
-                System.out.println("Summary");
+                BigDecimal summary = methods.summaryExpenses(args, expenses);
+                if (summary != null) {
+                    if (args.length == 3 && args[1].equals("--month")) {
+                        String monthName = Month.of(Integer.parseInt(args[2]))
+                                .getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+
+                        System.out.println("Total expenses for " + monthName + ": "
+                                + summary.setScale(2, RoundingMode.HALF_UP));
+                    } else if (args.length == 3 && args[1].equals("--category")) {
+                        System.out.println("Total expenses for " + args[2].strip() + ": "
+                                + summary.setScale(2, RoundingMode.HALF_UP));
+                    } else {
+                        System.out.println("Total expenses: "
+                                + summary.setScale(2, RoundingMode.HALF_UP));
+                    }
+                }
                 break;
 
             default:
                 System.out.println("Error! Invalid command.");
                 break;
         }
-
-        // BigDecimal total = new BigDecimal("0"); // can use BigDecimal.ZERO also
-        // for (Expense expense : expenses) {
-        // total = total.add(expense.getAmount());
-
-        // totalAmountByCategory.put(expense.getCategory(), totalAmountByCategory
-        // .getOrDefault(expense.getCategory(), BigDecimal.ZERO)
-        // .add(expense.getAmount()));
-        // }
-
-        // for (Map.Entry<String, BigDecimal> entry : totalAmountByCategory.entrySet())
-        // {
-        // String category = entry.getKey();
-        // BigDecimal amount = entry.getValue();
-        // System.out.println(category + " : " + amount);
-        // }
-        // System.out.println("Total expense :" + total);
     }
-
 }
